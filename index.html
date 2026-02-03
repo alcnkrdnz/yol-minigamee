@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ceren için M Lisa Bilgi Analizi 💜</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #2d0b5a, #6a1b9a, #4a148c);
+            overflow: hidden;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .heart {
+            position: fixed;
+            bottom: -10px;
+            color: rgba(225, 190, 231, 0.4);
+            font-size: 24px;
+            animation: floatUp 6s linear infinite;
+            z-index: -1;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        #game-box {
+            width: 90%;
+            max-width: 500px;
+            padding: 40px 25px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 { font-size: 20px; margin-bottom: 20px; color: #e1bef7; font-weight: 700; letter-spacing: 1px; }
+        #feedback { font-size: 13px; font-weight: 600; color: #ba68c8; height: 20px; margin-bottom: 10px; }
+        .question { font-size: 15px; margin-bottom: 30px; font-weight: 400; line-height: 1.7; color: #f3e5f5; min-height: 100px; font-style: italic; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .btn {
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #4a148c;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .btn:hover { background: #ffffff; transform: translateY(-2px); }
+        .btn.correct { background: #66bb6a !important; color: white !important; }
+        .btn.wrong { background: #ef5350 !important; color: white !important; }
+
+        #progress-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 10px; margin-top: 30px; overflow: hidden; }
+        #progress-fill { width: 0%; height: 100%; background: #e1bef7; transition: width 0.4s ease; }
+
+        #final-screen { display: none; }
+        .final-title { color: #e1bef7; font-size: 24px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="quiz-screen">
+        <h1 id="title">M Lisa Testi</h1>
+        <div id="feedback"></div>
+        <p class="question" id="q-text">Sistem yükleniyor...</p>
+        <div class="options" id="opt-container"></div>
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+
+    <div id="final-screen">
+        <h1 class="final-title">Analiz Tamamlandı 💜</h1>
+        <p style="line-height: 1.8; color: #f3e5f5; font-size: 16px;">
+            Tebrikler Aşkım, tüm sorular doğru! <br><br>
+            . <br><br>
+            <b> 💜</b>
+        </p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "\"Kimsin sen, neden çıktın karşıma? Nereden geldin ama? Hangi rüzgar attı seni kollarıma? Bırakma beni tek başıma...\"", a: ["Aşkım", "Kimsin Sen", "Araba"], c: 1 },
+        { q: "\"Araba aldım sana beni bekle diye, beni sev diye... Her şeyimi verdim sana ben, beni anla diye...\"", a: ["Gayrimeşru", "Beni Benden", "Araba"], c: 2 },
+        { q: "\"Gayrimeşru bir sevdanın pençesindeyim, kaçsam kurtulamam kalsam yaşayamam... Adını her andığımda yüreğimde fırtınalar kopuyor.\"", a: ["Gayrimeşru", "Ellerine", "Aşkım"], c: 0 },
+        { q: "\"Gözlerimi kapatsam da karşımda hep senin hayalin, sesini duymasam da kulağımda hep senin o eşsiz melodin çınlıyor.\"", a: ["Kimsin Sen", "Beni Benden", "Araba"], c: 1 },
+        { q: "\"Yanımda kal, gitme hiçbir yere... Sen benim en güzel yanılgım, en tatlı belamsın. Gözlerindeki o derinlikte kaybolmak istiyorum.\"", a: ["Aşkım", "Ellerine", "Gayrimeşru"], c: 0 },
+        { q: "\"Yüreğimde bir yangın var, söndüremezsin... Kimsin sen, neden bu kadar derinden etkiledin beni? Nereden geldin ansızın?\"", a: ["Araba", "Beni Benden", "Kimsin Sen"], c: 2 },
+        { q: "\"Ellerine kurban olayım, dillerine kurban olayım... Senin o güzel gözlerine, sözlerine hayran olayım, yanıp tutuşayım.\"", a: ["Gayrimeşru", "Ellerine", "Aşkım"], c: 1 },
+        { q: "\"Dünya bir yana sen bir yana, vazgeçemem senden asla. Kalbimin tek sahibi, ruhumun en derin yarasısın sen.\"", a: ["Araba", "Kimsin Sen", "Aşkım"], c: 2 },
+        { q: "\"Yollarıma taş koysalar da engeller çıkarsalar da, ben yine sana gelirim. Gayrimeşru bu aşkın bedelini ödemeye hazırım.\"", a: ["Beni Benden", "Gayrimeşru", "Ellerine"], c: 1 },
+        { q: "\"Hangi rüzgar attı seni kollarıma? Neden şimdi, neden burada? Kimsin sen, kalbimin kapılarını zorlayan o gizemli kişi?\"", a: ["Kimsin Sen", "Araba", "Aşkım"], c: 0 },
+        { q: "\"Beni benden aldın, bu sevda bitmez mi sandın? Yalanlarına kandım, sonunda hep ben yandım, kül oldum yollarında.\"", a: ["Gayrimeşru", "Beni Benden", "Araba"], c: 1 },
+        { q: "\"Gecelerce bekledim seni o kör karanlık sokaklarda, adını sayıkladım her nefesimde. Dönmeyeceğini bile bile beklemek ne zormuş.\"", a: ["Kimsin Sen", "Ellerine", "Gayrimeşru"], c: 2 },
+        { q: "\"Araba aldım sana, gez toz diye... Hayatı yaşayalım seninle baş başa, tüm dertleri geride bırakıp uzaklara gidelim.\"", a: ["Araba", "Aşkım", "Beni Benden"], c: 0 },
+        { q: "\"Bırakma beni tek başıma, bu hayat çekilmez sensiz. Kimsin sen, ruhuma dokunan o eşsiz varlık?\"", a: ["Ellerine", "Kimsin Sen", "Gayrimeşru"], c: 1 },
+        { q: "\"Dudaklarımda hala senin adın, kalbimde ise silinmez izin var. Gözlerimi kapattığımda sadece seni görüyorum.\"", a: ["Aşkım", "Araba", "Beni Benden"], c: 2 },
+        { q: "\"Sonunu bile bile girdim bu yola, dönmek istemedim asla. Sen benim en güzel hikayemsin, bitmesini istemediğim.\"", a: ["Gayrimeşru", "Aşkım", "Kimsin Sen"], c: 1 },
+        { q: "\"Gülüşünde saklı o cenneti bulmak için neler vermezdim... Sen benim dünyadaki en kıymetli hazinemsin.\"", a: ["Ellerine", "Araba", "Aşkım"], c: 2 },
+        { q: "\"Kaderimmiş bu sevda, yazılmış alnıma bir kez. Kaçış yok bu aşktan, teslim oldum senin o güzel gözlerine.\"", a: ["Beni Benden", "Kimsin Sen", "Aşkım"], c: 2 },
+        { q: "\"Hadi söyle bana, neden daldın uzaklara? Kimsin sen, kalbimin ritmini değiştiren o mucize?\"", a: ["Kimsin Sen", "Gayrimeşru", "Araba"], c: 0 },
+        { q: "\"Mevcut tüm veriler ve duygusal analizler ışığında; bu dünyada seni her şeyden çok seven kişi kimdir?\"", a: ["Ben (Sevgilin) 💜", "Genel Çevre", "Hiç Kimse"], c: 0 }
+    ];
+
+    let currentIdx = 0;
+
+    function loadQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById("q-text").innerText = qData.q;
+        document.getElementById("title").innerText = `M Lisa Analizi: Aşama ${currentIdx + 1}/20`;
+        
+        const container = document.getElementById("opt-container");
+        container.innerHTML = "";
+        
+        qData.a.forEach((opt, i) => {
+            const btn = document.createElement("button");
+            btn.className = "btn";
+            btn.innerText = opt;
+            btn.onclick = () => check(i, btn);
+            container.appendChild(btn);
+        });
+        document.getElementById("progress-fill").style.width = ((currentIdx + 1) / 20) * 100 + "%";
+    }
+
+    function check(idx, btn) {
+        const correctIdx = questions[currentIdx].c;
+        if(idx === correctIdx) {
+            btn.classList.add("correct");
+            document.getElementById("feedback").innerText = "Doğru veri eşleşmesi.";
+            setTimeout(() => {
+                document.getElementById("feedback").innerText = "";
+                currentIdx++;
+                if(currentIdx < questions.length) loadQuestion();
+                else showFinal();
+            }, 700);
+        } else {
+            btn.classList.add("wrong");
+            document.getElementById("feedback").innerText = "Eşleşme hatası. Yeniden deneyiniz.";
+            setTimeout(() => {
+                btn.classList.remove("wrong");
+                document.getElementById("feedback").innerText = "";
+            }, 500);
+        }
+    }
+
+    function showFinal() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("final-screen").style.display = "block";
+    }
+
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.innerHTML = "💜"; 
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+    }, 800);
+
+    loadQuestion();
+</script>
+</body>
+</html>
